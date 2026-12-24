@@ -1,0 +1,80 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+  namespace: saleor-practice
+spec:
+  clusterIP: None
+  selector:
+    app: postgres
+  ports:
+    - port: 5432
+      targetPort: 5432
+
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  namespace: saleor-practice
+spec:
+  serviceName: db
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:15-alpine
+          ports:
+            - containerPort: 5432
+          envFrom:
+            - secretRef:
+                name: saleor-secret
+          readinessProbe:
+            exec:
+              command:
+                - pg_isready
+                - -U
+                - saleor
+                - -d
+                - saleor
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          volumeMounts:
+            - name: saleor-db
+              mountPath: /var/lib/postgresql/data
+            - name: replica-init
+              mountPath: /docker-entrypoint-initdb.d
+      volumes:
+        - name: replica-init
+          configMap:
+            name: postgres-init
+  volumeClaimTemplates:
+    - metadata:
+        name: saleor-db
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 5Gi
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init
+  namespace: saleor-practice
+data:
+  replica_user.sql: |
+    CREATE USER saleor_read_only WITH PASSWORD 'saleor';
+    GRANT CONNECT ON DATABASE saleor TO saleor_read_only;
+    GRANT USAGE ON SCHEMA public TO saleor_read_only;
+    GRANT SELECT ON ALL TABLES IN SCHEMA public TO saleor_read_only;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO saleor_read_only;

@@ -1,0 +1,15 @@
+name: Validate Kubernetes manifests
+on: [push, pull_request]
+jobs:
+  kubeconform:
+   
+    runs-on: ubuntan-latest
+    steps:
+    - uses: actions/checkout@v6
+
+    - name: Set up Kubeconform
+      uses: bmuschko/setup-kubeconform@v1
+    
+    - name: Validate manifests
+      shell: bash
+      run: kubectl kustomize k8s/ | kubeconform -strict -summary

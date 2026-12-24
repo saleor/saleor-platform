@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: saleor-config
+  namespace: saleor-practice
+data:
+  DEFAULT_CHANNEL_SLUG: "default-channel"
+  HTTP_IP_FILTER_ALLOW_LOOPBACK_IPS: "True"
+  HTTP_IP_FILTER_ENABLED: "True"
+  DEBUG: "True"
+  CACHE_URL: "redis://cache:6379/0"
+  CELERY_BROKER_URL: "redis://cache:6379/1"
+  DEFAULT_FROM_EMAIL: "noreply@example.com"
+  EMAIL_URL: "smtp://mailpit:1025"
+  OTEL_SERVICE_NAME: "saleor"
+  OTEL_TRACES_EXPORTER: "otlp"
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://jaeger:4317"
+  DASHBOARD_URL: "http://localhost:9002/"
+  ALLOWED_HOSTS: "localhost,127.0.0.1,api,api.practice.saleor.local"

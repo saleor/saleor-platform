@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: saleor-dashboard
+  namespace: saleor-practice
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: saleor-dashboard
+  template:
+    metadata:
+      labels:
+        app: saleor-dashboard
+    spec:
+      containers:
+        - name: dashboard
+          image: ghcr.io/saleor/saleor-dashboard:3.23
+          ports:
+            - containerPort: 80
+          env:
+            - name: API_URL
+              value: "http://localhost:8002/graphql/"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dashboard
+  namespace: saleor-practice
+spec:
+  selector:
+    app: saleor-dashboard
+  ports:
+    - port: 80
+      targetPort: 80

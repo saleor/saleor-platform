@@ -1,0 +1,11 @@
+resources:
+- namespace.yaml
+- configmap.yaml
+- media-pvc.yaml
+- postgres.yaml
+- valkey.yaml
+- api.yaml
+- worker.yaml
+- dashboard.yaml
+- jaeger.yaml
+- mailpit.yaml
