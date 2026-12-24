@@ -1,9 +1,10 @@
+# Test CI pull request
 name: Validate Kubernetes manifests
 on: [push, pull_request]
 jobs:
   kubeconform:
    
-    runs-on: ubuntan-latest
+    runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v6
 
