@@ -1,0 +1,23 @@
+name: Build Docker Image
+
+on:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build Docker Image
+        uses: docker/build-push-action@v7
+        with:
+          context: https://github.com/saleor/saleor.git#3.23.56
+          push: false
+          load: true
+          tags: saleor-api:ci
+
+      - name: Verify Docker Image
+        run: docker image inspect saleor-api:ci
