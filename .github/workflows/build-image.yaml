@@ -21,3 +21,12 @@ jobs:
 
       - name: Verify Docker Image
         run: docker image inspect saleor-api:ci
+
+      - name: Scan Docker Image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: 'saleor-api:ci'
+          format: 'table'
+          scanners: 'vuln'
+          severity: 'HIGH,CRITICAL'
+          exit-code: '0'
