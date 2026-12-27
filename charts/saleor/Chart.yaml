@@ -1,0 +1,6 @@
+apiVersion: v2
+name: saleor
+description: Helm chart for Saleor platform
+type: application
+version: 0.1.0
+appVersion: "3.23"

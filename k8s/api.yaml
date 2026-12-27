@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: saleor-api
+  namespace: saleor-practice
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: saleor-api
+  template:
+    metadata:
+      labels:
+        app: saleor-api
+    spec:
+      containers:
+        - name: saleor-api
+          image: ghcr.io/saleor/saleor:3.23
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: saleor-config
+            - secretRef:
+                name: saleor-secret
+          readinessProbe:
+            tcpSocket:
+              port: 8000
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          volumeMounts:
+            - name: media
+              mountPath: /app/media
+      volumes:
+        - name: media
+          persistentVolumeClaim:
+            claimName: saleor-media
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  namespace: saleor-practice
+spec:
+  selector:
+    app: saleor-api
+  ports:
+    - port: 8000
+      targetPort: 8000

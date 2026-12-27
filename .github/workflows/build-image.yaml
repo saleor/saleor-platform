@@ -1,0 +1,44 @@
+name: Build Docker Image
+
+on:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build Docker Image
+        uses: docker/build-push-action@v7
+        with:
+          context: https://github.com/saleor/saleor.git#3.23.56
+          push: false
+          load: true
+          tags: saleor-api:ci
+
+      - name: Verify Docker Image
+        run: docker image inspect saleor-api:ci
+
+      - name: Scan Docker Image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: 'saleor-api:ci'
+          format: 'table'
+          scanners: 'vuln'
+          severity: 'HIGH,CRITICAL'
+          exit-code: '0'
+          hide-progress: true
+          output: 'trivy.txt'
+
+      - name: Publish Trivy Report
+        run: |
+          test -f trivy.txt
+          {
+            echo "### Trivy Security Report"
+            echo '```text'
+            cat trivy.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

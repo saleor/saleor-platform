@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: saleor-worker
+  namespace: saleor-practice
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: saleor-worker
+  template:
+    metadata:
+      labels:
+        app: saleor-worker
+    spec:
+      containers:
+        - name: worker
+          image: ghcr.io/saleor/saleor:3.23
+          command:
+            - celery
+          args:
+            - -A
+            - saleor
+            - --app=saleor.celeryconf:app
+            - worker
+            - --loglevel=info
+            - -B
+          envFrom:
+            - configMapRef:
+                name: saleor-config
+            - secretRef:
+                name: saleor-secret
+          volumeMounts:
+            - name: media
+              mountPath: /app/media
+      volumes:
+        - name: media
+          persistentVolumeClaim:
+            claimName: saleor-media

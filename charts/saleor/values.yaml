@@ -1,0 +1,29 @@
+api:
+  replicaCount: 1
+  image: ghcr.io/saleor/saleor:3.23
+  service:
+    port: 8000
+
+dashboard:
+  replicaCount: 1
+  image: ghcr.io/saleor/saleor-dashboard:3.23
+  service:
+    port: 80
+  apiUrl: "http://localhost:8002/graphql/"
+
+postgres:
+  image: postgres:15-alpine
+
+valkey:
+  image: valkey/valkey:8.1-alpine
+
+jaeger:
+  image: jaegertracing/jaeger
+
+mailpit:
+  image: axllent/mailpit
+
+config:
+  debug: "True"
+  dashboardUrl: "http://localhost:9002/"
+  allowedHosts: "localhost,127.0.0.1,api,api.practice.saleor.local"
